@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment — MediCare Pro{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <a href="{% url 'patient_dashboard' %}" class="sidebar-link"><i class="fa fa-gauge"></i> Dashboard</a>
+      <a href="{% url 'book_appointment' %}" class="sidebar-link active"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+      <a href="{% url 'my_appointments' %}" class="sidebar-link"><i class="fa fa-calendar-check"></i> My Appointments</a>
+      <a href="{% url 'patient_profile' %}" class="sidebar-link"><i class="fa fa-user-circle"></i> My Profile</a>
+    </div>
+    <div style="padding:1.25rem;"><a href="{% url 'logout' %}" class="btn btn-danger btn-sm w-full" style="justify-content:center;"><i class="fa fa-sign-out-alt"></i> Logout</a></div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header"><h1 class="page-title">Book an Appointment</h1><p class="page-subtitle">Find the right doctor and schedule your visit.</p></div>
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;align-items:start;">
+      <div>
+        <!-- Filter doctors -->
+        <form method="GET" style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+          <select name="spec" class="form-control" style="max-width:220px;" onchange="this.form.submit()">
+            <option value="">All Specializations</option>
+            {% for s in specializations %}<option value="{{ s }}" {% if s == spec %}selected{% endif %}>{{ s }}</option>{% endfor %}
+          </select>
+          {% if spec %}<a href="{% url 'book_appointment' %}" class="btn btn-secondary btn-sm">Clear</a>{% endif %}
+        </form>
+        <!-- Doctor Selection -->
+        <div class="card" style="margin-bottom:1.5rem;">
+          <div class="card-header"><div class="card-title">Select Doctor ({{ doctors|length }} available)</div></div>
+          <div class="card-body" style="padding:0;">
+            {% for doctor in doctors %}
+            <label style="display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;cursor:pointer;border-bottom:1px solid var(--gray-100);transition:.15s;" onmouseover="this.style.background='var(--orange-50)'" onmouseout="this.style.background=''">
+              <input type="radio" name="doctor_sel" value="{{ doctor.pk }}" form="bookForm" onclick="selectDoctor({{ doctor.pk }}, '{{ doctor.user.get_full_name|default:doctor.user.username }}', '{{ doctor.specialization }}', {{ doctor.fees }})">
+              <div class="doctor-avatar" style="flex-shrink:0;">{{ doctor.user.first_name|first|upper|default:doctor.user.username|first|upper }}</div>
+              <div style="flex:1;">
+                <div style="font-weight:700;font-size:.9rem;">Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</div>
+                <div style="font-size:.78rem;color:var(--primary);">{{ doctor.specialization }}</div>
+                <div style="font-size:.75rem;color:var(--gray-400);margin-top:.15rem;">{{ doctor.experience }} yrs exp • ₹{{ doctor.fees }}/visit • ⭐ {{ doctor.rating }}</div>
+              </div>
+            </label>
+            {% empty %}
+            <div style="text-align:center;padding:2rem;color:var(--gray-400);">No doctors available for this specialization.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <!-- Booking Form -->
+      <div style="position:sticky;top:90px;">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fa fa-calendar-plus" style="color:var(--primary);"></i> Appointment Details</div></div>
+          <div class="card-body">
+            <form method="POST" id="bookForm">
+              {% csrf_token %}
+              <input type="hidden" name="doctor" id="doctorInput">
+              <div id="selectedDoctor" style="display:none;background:var(--orange-50);border-radius:.6rem;padding:.85rem;margin-bottom:1.25rem;border:1px solid var(--orange-100);">
+                <div style="font-weight:700;font-size:.875rem;" id="selDocName"></div>
+                <div style="font-size:.78rem;color:var(--primary);" id="selDocSpec"></div>
+                <div style="font-size:.78rem;color:var(--gray-500);margin-top:.2rem;" id="selDocFee"></div>
+              </div>
+              <div class="form-group"><label class="form-label"><i class="fa fa-calendar"></i> Appointment Date</label><input type="date" name="date" class="form-control" required min="{% now 'Y-m-d' %}"></div>
+              <div class="form-group"><label class="form-label"><i class="fa fa-clock"></i> Preferred Time</label>
+                <select name="time" class="form-control" required>
+                  <option value="">Select time slot</option>
+                  <option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option>
+                  <option>11:00</option><option>11:30</option><option>14:00</option><option>14:30</option>
+                  <option>15:00</option><option>15:30</option><option>16:00</option><option>17:00</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label"><i class="fa fa-notes-medical"></i> Symptoms / Notes</label><textarea name="notes" class="form-control" rows="3" placeholder="Describe your symptoms..."></textarea></div>
+              <button type="submit" class="btn btn-primary btn-lg w-full" style="justify-content:center;"><i class="fa fa-check-circle"></i> Confirm Booking</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+function selectDoctor(id, name, spec, fee){
+  document.getElementById('doctorInput').value = id;
+  document.getElementById('selDocName').textContent = 'Dr. ' + name;
+  document.getElementById('selDocSpec').textContent = spec;
+  document.getElementById('selDocFee').textContent = '₹' + fee + ' per consultation';
+  document.getElementById('selectedDoctor').style.display = 'block';
+}
+// Pre-select from URL param
+const params = new URLSearchParams(location.search);
+const did = params.get('doctor');
+if(did){ const r = document.querySelector('input[value="'+did+'"]'); if(r) r.click(); }
+</script>
+{% endblock %}

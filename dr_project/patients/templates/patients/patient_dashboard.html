@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>🧑 Patient Dashboard</h2>
+
+<p>Welcome {{ request.user.username }}</p>
+
+<h3>📅 Your Appointments</h3>
+
+{% for app in appointments %}
+    <div style="border:1px solid black; margin:10px; padding:10px;">
+        <p>Doctor: Dr. {{ app.doctor.user.username }}</p>
+        <p>Date: {{ app.date }}</p>
+        <p>Time: {{ app.time }}</p>
+        <p>Status: {{ app.status }}</p>
+    </div>
+{% empty %}
+    <p>No appointments found</p>
+{% endfor %}
+
+{% endblock %}

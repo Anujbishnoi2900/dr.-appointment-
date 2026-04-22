@@ -1,0 +1,47 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Manage Doctors — Admin{% endblock %}
+{% block admin_content %}
+<div class="page-header flex justify-between items-center" style="flex-wrap:wrap;gap:1rem;">
+  <div><h1 class="page-title">Manage Doctors</h1><p class="page-subtitle">{{ doctors|length }} doctors registered</p></div>
+  <a href="{% url 'admin_add_doctor' %}" class="btn btn-primary"><i class="fa fa-user-plus"></i> Add Doctor</a>
+</div>
+<form method="GET" style="margin-bottom:1.5rem;">
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+    <input type="text" name="q" class="form-control" style="max-width:280px;" placeholder="Search doctors..." value="{{ q }}">
+    <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Search</button>
+    {% if q %}<a href="{% url 'admin_doctors' %}" class="btn btn-secondary">Clear</a>{% endif %}
+  </div>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Doctor</th><th>Specialization</th><th>Experience</th><th>Fees</th><th>Status</th><th>Appointments</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for doc in doctors %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:.75rem;">
+            <div class="doctor-avatar" style="width:36px;height:36px;font-size:.875rem;">{{ doc.user.first_name|first|upper|default:doc.user.username|first|upper }}</div>
+            <div><div style="font-weight:600;">Dr. {{ doc.user.get_full_name|default:doc.user.username }}</div><div class="text-sm text-muted">{{ doc.user.email }}</div></div>
+          </div>
+        </td>
+        <td><span style="color:var(--primary);font-weight:600;font-size:.85rem;">{{ doc.specialization }}</span></td>
+        <td>{{ doc.experience }} yrs</td>
+        <td>₹{{ doc.fees }}</td>
+        <td><span class="badge {% if doc.available %}badge-confirmed{% else %}badge-cancelled{% endif %}">{% if doc.available %}Active{% else %}Inactive{% endif %}</span></td>
+        <td>{{ doc.total_appointments }}</td>
+        <td>
+          <div style="display:flex;gap:.4rem;">
+            <a href="{% url 'admin_edit_doctor' doc.pk %}" class="btn btn-info btn-sm"><i class="fa fa-edit"></i></a>
+            <a href="{% url 'admin_delete_doctor' doc.pk %}" class="btn btn-danger btn-sm"><i class="fa fa-trash"></i></a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--gray-400);">No doctors found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

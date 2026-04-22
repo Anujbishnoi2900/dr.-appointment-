@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Register — MediCare Pro{% endblock %}
+{% block content %}
+<style>
+.auth-page{min-height:calc(100vh - 68px);background:linear-gradient(135deg,#fff8f5,#fff,#fff4ef);padding:3rem 1rem;display:flex;align-items:flex-start;justify-content:center;}
+.auth-card{background:#fff;border-radius:var(--radius-xl);box-shadow:var(--shadow-xl);padding:2.5rem;width:100%;max-width:560px;border:1px solid var(--gray-100);}
+.auth-title{font-size:1.6rem;font-weight:800;color:var(--gray-900);margin-bottom:.3rem;}
+.auth-subtitle{color:var(--gray-500);font-size:.875rem;margin-bottom:2rem;}
+.role-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1.5rem;}
+.role-option{position:relative;}
+.role-option input{position:absolute;opacity:0;}
+.role-label{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.85rem .5rem;border:2px solid var(--gray-200);border-radius:.75rem;cursor:pointer;transition:.2s;text-align:center;}
+.role-label:hover{border-color:var(--orange-200);background:var(--orange-50);}
+.role-label .r-icon{width:40px;height:40px;border-radius:.6rem;background:var(--gray-100);color:var(--gray-500);display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:.2s;}
+.role-label .r-name{font-size:.8rem;font-weight:700;color:var(--gray-700);}
+.role-option input:checked + .role-label{border-color:var(--primary);background:var(--orange-50);}
+.role-option input:checked + .role-label .r-icon{background:var(--primary);color:#fff;}
+.extra-fields{display:none;}
+.extra-fields.show{display:block;}
+.auth-footer{text-align:center;margin-top:1.5rem;font-size:.875rem;color:var(--gray-500);}
+.auth-footer a{color:var(--primary);font-weight:600;}
+</style>
+<div class="auth-page">
+  <div class="auth-card">
+    <h1 class="auth-title">Create Account</h1>
+    <p class="auth-subtitle">Join MediCare Pro — it's free and takes just 2 minutes</p>
+
+    <form method="POST" id="regForm">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">I am a...</label>
+        <div class="role-selector">
+          <div class="role-option">
+            <input type="radio" name="role" value="PATIENT" id="r-patient" checked onchange="showFields()">
+            <label class="role-label" for="r-patient"><div class="r-icon"><i class="fa fa-user"></i></div><div class="r-name">Patient</div></label>
+          </div>
+          <div class="role-option">
+            <input type="radio" name="role" value="DOCTOR" id="r-doctor" onchange="showFields()">
+            <label class="role-label" for="r-doctor"><div class="r-icon"><i class="fa fa-user-doctor"></i></div><div class="r-name">Doctor</div></label>
+          </div>
+          <div class="role-option">
+            <input type="radio" name="role" value="ADMIN" id="r-admin" onchange="showFields()">
+            <label class="role-label" for="r-admin"><div class="r-icon"><i class="fa fa-shield-halved"></i></div><div class="r-name">Admin</div></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid form-grid-2">
+        <div class="form-group"><label class="form-label">First Name</label><input type="text" name="first_name" class="form-control" placeholder="John" required></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input type="text" name="last_name" class="form-control" placeholder="Doe" required></div>
+      </div>
+      <div class="form-group"><label class="form-label">Username</label><input type="text" name="username" class="form-control" placeholder="johndoe" required></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" name="email" class="form-control" placeholder="john@email.com" required></div>
+      <div class="form-group"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" placeholder="+91 98765 43210"></div>
+
+      <!-- PATIENT FIELDS -->
+      <div id="patientFields" class="extra-fields show">
+        <div class="form-grid form-grid-2">
+          <div class="form-group"><label class="form-label">Age</label><input type="number" name="age" class="form-control" placeholder="25"></div>
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select name="gender" class="form-control"><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOCTOR FIELDS -->
+      <div id="doctorFields" class="extra-fields">
+        <div class="form-grid form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Specialization</label>
+            <select name="specialization" class="form-control">
+              <option value="General Physician">General Physician</option>
+              <option value="Cardiologist">Cardiologist</option>
+              <option value="Dermatologist">Dermatologist</option>
+              <option value="Neurologist">Neurologist</option>
+              <option value="Orthopedic">Orthopedic</option>
+              <option value="Pediatrician">Pediatrician</option>
+              <option value="Psychiatrist">Psychiatrist</option>
+              <option value="Gynecologist">Gynecologist</option>
+              <option value="ENT Specialist">ENT Specialist</option>
+              <option value="Ophthalmologist">Ophthalmologist</option>
+              <option value="Dentist">Dentist</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Experience (yrs)</label><input type="number" name="experience" class="form-control" placeholder="5" min="0"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Consultation Fees (₹)</label><input type="number" name="fees" class="form-control" placeholder="500" min="0"></div>
+      </div>
+
+      <div class="form-grid form-grid-2">
+        <div class="form-group"><label class="form-label">Password</label><input type="password" name="password" class="form-control" placeholder="Min 8 characters" required></div>
+        <div class="form-group"><label class="form-label">Confirm Password</label><input type="password" name="confirm_password" class="form-control" placeholder="Repeat password" required></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full btn-lg" style="justify-content:center;">
+        <i class="fa fa-user-plus"></i> Create Account
+      </button>
+    </form>
+    <div class="auth-footer">Already have an account? <a href="{% url 'login' %}">Sign in</a></div>
+  </div>
+</div>
+<script>
+function showFields(){
+  const role = document.querySelector('input[name="role"]:checked').value;
+  document.getElementById('patientFields').classList.toggle('show', role==='PATIENT');
+  document.getElementById('doctorFields').classList.toggle('show', role==='DOCTOR');
+}
+</script>
+{% endblock %}

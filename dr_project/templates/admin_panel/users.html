@@ -1,0 +1,59 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}All Users — Admin{% endblock %}
+{% block admin_content %}
+<div class="page-header flex justify-between items-center" style="flex-wrap:wrap;gap:1rem;">
+  <div><h1 class="page-title">All Users</h1><p class="page-subtitle">{{ users|length }} users in the system</p></div>
+</div>
+<form method="GET" style="margin-bottom:1.5rem;">
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+    <input type="text" name="q" class="form-control" style="max-width:240px;" placeholder="Search by name or email..." value="{{ q }}">
+    <select name="role" class="form-control" style="max-width:160px;" onchange="this.form.submit()">
+      <option value="">All Roles</option>
+      <option value="ADMIN" {% if role_filter == 'ADMIN' %}selected{% endif %}>Admin</option>
+      <option value="DOCTOR" {% if role_filter == 'DOCTOR' %}selected{% endif %}>Doctor</option>
+      <option value="PATIENT" {% if role_filter == 'PATIENT' %}selected{% endif %}>Patient</option>
+    </select>
+    <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Filter</button>
+    {% if q or role_filter %}<a href="{% url 'admin_users' %}" class="btn btn-secondary">Clear</a>{% endif %}
+  </div>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>User</th><th>Role</th><th>Email</th><th>Joined</th><th>Active</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:.75rem;">
+            <div class="doctor-avatar" style="width:36px;height:36px;font-size:.875rem;
+              {% if u.role == 'DOCTOR' %}background:linear-gradient(135deg,#10B981,#34D399);
+              {% elif u.role == 'ADMIN' %}background:linear-gradient(135deg,#8B5CF6,#A78BFA);
+              {% else %}background:linear-gradient(135deg,var(--info),#60A5FA);{% endif %}">
+              {{ u.username|first|upper }}
+            </div>
+            <div>
+              <div style="font-weight:600;">{{ u.get_full_name|default:u.username }}</div>
+              <div class="text-sm text-muted">@{{ u.username }}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="badge badge-{{ u.role|lower }}">{{ u.role }}</span></td>
+        <td style="font-size:.875rem;color:var(--gray-600);">{{ u.email|default:"—" }}</td>
+        <td style="font-size:.8rem;color:var(--gray-500);">{{ u.date_joined|date:"M d, Y" }}</td>
+        <td>
+          {% if u.is_active %}
+            <span class="badge badge-confirmed"><i class="fa fa-check"></i> Active</span>
+          {% else %}
+            <span class="badge badge-cancelled">Inactive</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--gray-400);">No users found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

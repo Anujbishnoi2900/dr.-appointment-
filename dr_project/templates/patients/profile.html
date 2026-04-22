@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — Patient{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <a href="{% url 'patient_dashboard' %}" class="sidebar-link"><i class="fa fa-gauge"></i> Dashboard</a>
+      <a href="{% url 'book_appointment' %}" class="sidebar-link"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+      <a href="{% url 'my_appointments' %}" class="sidebar-link"><i class="fa fa-calendar-check"></i> My Appointments</a>
+      <a href="{% url 'patient_profile' %}" class="sidebar-link active"><i class="fa fa-user-circle"></i> My Profile</a>
+    </div>
+    <div style="padding:1.25rem;"><a href="{% url 'logout' %}" class="btn btn-danger btn-sm w-full" style="justify-content:center;"><i class="fa fa-sign-out-alt"></i> Logout</a></div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header"><h1 class="page-title">My Profile</h1><p class="page-subtitle">Keep your health information up to date</p></div>
+    <div style="max-width:680px;">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fa fa-user" style="color:var(--primary);"></i> Personal Information</div></div>
+        <div class="card-body">
+          <form method="POST">
+            {% csrf_token %}
+            <div class="form-grid form-grid-2">
+              <div class="form-group"><label class="form-label">First Name</label><input type="text" name="first_name" class="form-control" value="{{ request.user.first_name }}"></div>
+              <div class="form-group"><label class="form-label">Last Name</label><input type="text" name="last_name" class="form-control" value="{{ request.user.last_name }}"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ request.user.email }}"></div>
+            <div class="form-grid form-grid-2">
+              <div class="form-group"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" value="{{ patient.phone }}"></div>
+              <div class="form-group"><label class="form-label">Age</label><input type="number" name="age" class="form-control" value="{{ patient.age }}" min="0"></div>
+            </div>
+            <div class="form-grid form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Gender</label>
+                <select name="gender" class="form-control">
+                  <option value="Male" {% if patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                  <option value="Female" {% if patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                  <option value="Other" {% if patient.gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Blood Group</label>
+                <select name="blood_group" class="form-control">
+                  <option value="">Select</option>
+                  {% for val,label in patient.BLOOD_GROUP_CHOICES|default_if_none:'' %}{% endfor %}
+                  <option value="A+" {% if patient.blood_group == 'A+' %}selected{% endif %}>A+</option>
+                  <option value="A-" {% if patient.blood_group == 'A-' %}selected{% endif %}>A-</option>
+                  <option value="B+" {% if patient.blood_group == 'B+' %}selected{% endif %}>B+</option>
+                  <option value="B-" {% if patient.blood_group == 'B-' %}selected{% endif %}>B-</option>
+                  <option value="AB+" {% if patient.blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+                  <option value="AB-" {% if patient.blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+                  <option value="O+" {% if patient.blood_group == 'O+' %}selected{% endif %}>O+</option>
+                  <option value="O-" {% if patient.blood_group == 'O-' %}selected{% endif %}>O-</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">Address</label><textarea name="address" class="form-control" rows="2" placeholder="Your address...">{{ patient.address }}</textarea></div>
+            <div class="form-group"><label class="form-label">Emergency Contact</label><input type="text" name="emergency_contact" class="form-control" value="{{ patient.emergency_contact }}" placeholder="+91 ..."></div>
+            <button type="submit" class="btn btn-primary btn-lg"><i class="fa fa-save"></i> Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

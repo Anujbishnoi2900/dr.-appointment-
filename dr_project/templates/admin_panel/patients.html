@@ -1,0 +1,46 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Manage Patients — Admin{% endblock %}
+{% block admin_content %}
+<div class="page-header flex justify-between items-center" style="flex-wrap:wrap;gap:1rem;">
+  <div><h1 class="page-title">Manage Patients</h1><p class="page-subtitle">{{ patients|length }} patients registered</p></div>
+</div>
+<form method="GET" style="margin-bottom:1.5rem;">
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+    <input type="text" name="q" class="form-control" style="max-width:280px;" placeholder="Search patients..." value="{{ q }}">
+    <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Search</button>
+    {% if q %}<a href="{% url 'admin_patients' %}" class="btn btn-secondary">Clear</a>{% endif %}
+  </div>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Patient</th><th>Age</th><th>Gender</th><th>Blood Group</th><th>Phone</th><th>Joined</th><th>Appointments</th></tr></thead>
+      <tbody>
+      {% for pat in patients %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:.75rem;">
+            <div class="doctor-avatar" style="width:36px;height:36px;font-size:.875rem;background:linear-gradient(135deg,var(--info),#60A5FA);">{{ pat.user.first_name|first|upper|default:pat.user.username|first|upper }}</div>
+            <div>
+              <div style="font-weight:600;">{{ pat.user.get_full_name|default:pat.user.username }}</div>
+              <div class="text-sm text-muted">{{ pat.user.email }}</div>
+            </div>
+          </div>
+        </td>
+        <td>{{ pat.age }} yrs</td>
+        <td>{{ pat.gender|default:"—" }}</td>
+        <td>{% if pat.blood_group %}<span class="badge badge-admin">{{ pat.blood_group }}</span>{% else %}—{% endif %}</td>
+        <td>{{ pat.phone|default:"—" }}</td>
+        <td style="font-size:.8rem;color:var(--gray-500);">{{ pat.created_at|date:"M d, Y" }}</td>
+        <td>
+          <span style="font-weight:700;">{{ pat.total_appointments }}</span>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--gray-400);">No patients found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

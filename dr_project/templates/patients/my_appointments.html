@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}My Appointments — MediCare Pro{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <a href="{% url 'patient_dashboard' %}" class="sidebar-link"><i class="fa fa-gauge"></i> Dashboard</a>
+      <a href="{% url 'book_appointment' %}" class="sidebar-link"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+      <a href="{% url 'my_appointments' %}" class="sidebar-link active"><i class="fa fa-calendar-check"></i> My Appointments</a>
+      <a href="{% url 'patient_profile' %}" class="sidebar-link"><i class="fa fa-user-circle"></i> My Profile</a>
+    </div>
+    <div style="padding:1.25rem;"><a href="{% url 'logout' %}" class="btn btn-danger btn-sm w-full" style="justify-content:center;"><i class="fa fa-sign-out-alt"></i> Logout</a></div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header flex justify-between items-center" style="flex-wrap:wrap;gap:1rem;">
+      <div><h1 class="page-title">My Appointments</h1><p class="page-subtitle">All your medical appointments in one place</p></div>
+      <a href="{% url 'book_appointment' %}" class="btn btn-primary"><i class="fa fa-calendar-plus"></i> New Appointment</a>
+    </div>
+    <form method="GET" style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+      <select name="status" class="form-control" style="max-width:180px;" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        {% for val,label in status_choices %}<option value="{{ val }}" {% if val == status_filter %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      {% if status_filter %}<a href="{% url 'my_appointments' %}" class="btn btn-secondary btn-sm">Clear</a>{% endif %}
+    </form>
+    <div class="grid" style="gap:1rem;">
+      {% for appt in appointments %}
+      <div class="card" style="border-left:4px solid {% if appt.status == 'CONFIRMED' %}var(--success){% elif appt.status == 'PENDING' %}var(--warning){% elif appt.status == 'CANCELLED' %}var(--danger){% else %}var(--info){% endif %};">
+        <div class="card-body" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+          <div style="display:flex;gap:1rem;align-items:center;">
+            <div class="doctor-avatar">{{ appt.doctor.user.first_name|first|upper|default:appt.doctor.user.username|first|upper }}</div>
+            <div>
+              <div style="font-weight:700;color:var(--gray-900);">Dr. {{ appt.doctor.user.get_full_name|default:appt.doctor.user.username }}</div>
+              <div style="font-size:.8rem;color:var(--primary);font-weight:600;">{{ appt.doctor.specialization }}</div>
+              <div style="font-size:.8rem;color:var(--gray-500);margin-top:.25rem;"><i class="fa fa-calendar"></i> {{ appt.date }} &nbsp; <i class="fa fa-clock"></i> {{ appt.time }}</div>
+              {% if appt.notes %}<div style="font-size:.8rem;color:var(--gray-400);margin-top:.2rem;"><i class="fa fa-notes-medical"></i> {{ appt.notes|truncatewords:12 }}</div>{% endif %}
+              {% if appt.doctor_notes %}<div style="font-size:.8rem;color:var(--info);margin-top:.2rem;"><i class="fa fa-user-doctor"></i> Doctor's note: {{ appt.doctor_notes|truncatewords:12 }}</div>{% endif %}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:.75rem;">
+            <span class="badge badge-{{ appt.status|lower }}">{{ appt.status }}</span>
+            {% if appt.status == 'PENDING' or appt.status == 'CONFIRMED' %}
+            <form method="POST" action="{% url 'cancel_appointment' appt.pk %}" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+              {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm"><i class="fa fa-times"></i> Cancel</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div style="text-align:center;padding:4rem;color:var(--gray-400);">
+        <i class="fa fa-calendar-xmark" style="font-size:3rem;margin-bottom:1rem;display:block;"></i>
+        <div style="font-size:1.05rem;font-weight:600;margin-bottom:.5rem;">No appointments found</div>
+        <a href="{% url 'book_appointment' %}" class="btn btn-primary mt-3"><i class="fa fa-calendar-plus"></i> Book Your First Appointment</a>
+      </div>
+      {% endfor %}
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-layout">
+  <!-- ADMIN SIDEBAR -->
+  <aside class="sidebar">
+    <div style="padding:.75rem 1.25rem 1.25rem;border-bottom:1px solid var(--gray-100);margin-bottom:1rem;">
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <div style="width:40px;height:40px;border-radius:.6rem;background:linear-gradient(135deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;"><i class="fa fa-shield-halved"></i></div>
+        <div><div style="font-weight:800;font-size:.875rem;color:var(--gray-900);">Admin Panel</div><div style="font-size:.72rem;color:var(--gray-500);">{{ request.user.username }}</div></div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Overview</div>
+      <a href="{% url 'admin_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"><i class="fa fa-gauge"></i> Dashboard</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Management</div>
+      <a href="{% url 'admin_doctors' %}" class="sidebar-link {% if 'doctor' in request.resolver_match.url_name %}active{% endif %}"><i class="fa fa-user-doctor"></i> Doctors</a>
+      <a href="{% url 'admin_patients' %}" class="sidebar-link {% if 'patient' in request.resolver_match.url_name %}active{% endif %}"><i class="fa fa-users"></i> Patients</a>
+      <a href="{% url 'admin_appointments' %}" class="sidebar-link {% if 'appointment' in request.resolver_match.url_name %}active{% endif %}"><i class="fa fa-calendar-check"></i> Appointments</a>
+      <a href="{% url 'admin_users' %}" class="sidebar-link {% if 'users' in request.resolver_match.url_name %}active{% endif %}"><i class="fa fa-user-gear"></i> Users</a>
+    </div>
+    <div style="padding:1.25rem;">
+      <a href="{% url 'home' %}" class="btn btn-secondary btn-sm w-full" style="justify-content:center;margin-bottom:.5rem;"><i class="fa fa-home"></i> Public Site</a>
+      <a href="{% url 'logout' %}" class="btn btn-danger btn-sm w-full" style="justify-content:center;"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    {% block admin_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

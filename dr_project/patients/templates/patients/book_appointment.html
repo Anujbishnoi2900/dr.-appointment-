@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>📅 Book Appointment</h2>
+
+{% if success %}
+    <p style="color:green;">{{ success }}</p>
+{% endif %}
+
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Select Doctor:</label>
+    <select name="doctor">
+        {% for doctor in doctors %}
+            <option value="{{ doctor.id }}">
+                Dr. {{ doctor.user.username }} ({{ doctor.specialization }})
+            </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <label>Date:</label>
+    <input type="date" name="date">
+
+    <br><br>
+
+    <label>Time:</label>
+    <input type="time" name="time">
+
+    <br><br>
+
+    <button type="submit">Book Appointment</button>
+</form>
+
+{% endblock %}

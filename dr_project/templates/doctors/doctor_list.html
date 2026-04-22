@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Find Doctors — MediCare Pro{% endblock %}
+{% block content %}
+<style>
+.doctors-page{max-width:1280px;margin:0 auto;padding:2.5rem 1.5rem;}
+.filter-bar{background:#fff;border-radius:var(--radius-lg);padding:1.25rem 1.5rem;box-shadow:var(--shadow-sm);border:1px solid var(--gray-100);margin-bottom:2rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;}
+.doctor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+.doc-card{background:#fff;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--gray-100);box-shadow:var(--shadow-sm);transition:all .3s;}
+.doc-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);}
+.doc-card-head{background:linear-gradient(135deg,var(--orange-50),var(--orange-100));padding:1.75rem;display:flex;align-items:center;gap:1rem;}
+.doc-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;flex-shrink:0;}
+.doc-card-body{padding:1.25rem 1.5rem;}
+.doc-meta{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;}
+.doc-meta-item{display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:var(--gray-500);}
+.doc-meta-item i{color:var(--primary);}
+.available-dot{width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;margin-right:.3rem;}
+@media(max-width:1024px){.doctor-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.doctor-grid{grid-template-columns:1fr;}.filter-bar{flex-direction:column;}}
+</style>
+<div class="doctors-page">
+  <div style="margin-bottom:1.75rem;">
+    <h1 style="font-size:1.9rem;font-weight:800;color:var(--gray-900);">Find Doctors</h1>
+    <p style="color:var(--gray-500);margin-top:.25rem;">{{ doctors|length }} verified doctors available</p>
+  </div>
+  <form method="GET" class="filter-bar">
+    <input type="text" name="q" class="form-control" style="max-width:280px;" placeholder="Search by name or specialization..." value="{{ q }}">
+    <select name="spec" class="form-control" style="max-width:220px;" onchange="this.form.submit()">
+      <option value="">All Specializations</option>
+      {% for s in specializations %}<option value="{{ s }}" {% if s == spec %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Search</button>
+    {% if q or spec %}<a href="{% url 'doctor_list' %}" class="btn btn-secondary">Clear</a>{% endif %}
+  </form>
+
+  {% if doctors %}
+  <div class="doctor-grid">
+    {% for doctor in doctors %}
+    <div class="doc-card">
+      <div class="doc-card-head">
+        <div class="doc-avatar">{{ doctor.user.first_name|first|upper|default:doctor.user.username|first|upper }}</div>
+        <div>
+          <div style="font-weight:700;color:var(--gray-900);">Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</div>
+          <div style="font-size:.8rem;color:var(--primary);font-weight:600;">{{ doctor.specialization }}</div>
+          <div style="font-size:.78rem;color:var(--gray-500);margin-top:.2rem;"><span class="available-dot"></span>Available</div>
+        </div>
+      </div>
+      <div class="doc-card-body">
+        <div class="doc-meta">
+          <div class="doc-meta-item"><i class="fa fa-briefcase-medical"></i> {{ doctor.experience }} yrs</div>
+          <div class="doc-meta-item"><i class="fa fa-indian-rupee-sign"></i> {{ doctor.fees }}/visit</div>
+          <div class="doc-meta-item"><i class="fa fa-star" style="color:#F59E0B;"></i> {{ doctor.rating }}</div>
+        </div>
+        {% if doctor.bio %}<p style="font-size:.8rem;color:var(--gray-500);margin-bottom:1rem;line-height:1.6;">{{ doctor.bio|truncatewords:15 }}</p>{% endif %}
+        <div style="display:flex;gap:.5rem;">
+          <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-outline btn-sm flex-1" style="justify-content:center;">View Profile</a>
+          <a href="{% url 'book_appointment' %}?doctor={{ doctor.pk }}" class="btn btn-primary btn-sm flex-1" style="justify-content:center;"><i class="fa fa-calendar-plus"></i> Book</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:4rem;color:var(--gray-400);">
+    <i class="fa fa-user-doctor" style="font-size:3rem;margin-bottom:1rem;"></i>
+    <div style="font-size:1.1rem;font-weight:600;">No doctors found</div>
+    <div style="font-size:.875rem;margin-top:.25rem;">Try adjusting your search filters</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

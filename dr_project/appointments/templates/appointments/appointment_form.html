@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Appointment{% endblock %}
+
+{% block content %}
+
+<h2>📅 Book Appointment</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <!-- 👨‍⚕️ Select Doctor -->
+    <label>Select Doctor:</label><br>
+    <select name="doctor" required>
+        <option value="">-- Choose Doctor --</option>
+
+        {% for doctor in doctors %}
+            <option value="{{ doctor.id }}">
+                Dr. {{ doctor.user.username }} ({{ doctor.specialization }})
+            </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <!-- 📆 Date -->
+    <label>Date:</label><br>
+    <input type="date" name="date" required>
+
+    <br><br>
+
+    <!-- ⏰ Time -->
+    <label>Time:</label><br>
+    <input type="time" name="time" required>
+
+    <br><br>
+
+    <!-- 📝 Notes -->
+    <label>Notes (optional):</label><br>
+    <textarea name="notes" placeholder="Write symptoms or message..."></textarea>
+
+    <br><br>
+
+    <button type="submit">Book Appointment</button>
+</form>
+
+{% if success %}
+    <p style="color:green;">{{ success }}</p>
+{% endif %}
+
+{% endblock %}

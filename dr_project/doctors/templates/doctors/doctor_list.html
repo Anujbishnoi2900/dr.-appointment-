@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctors List{% endblock %}
+
+{% block content %}
+
+<h2>👨‍⚕️ Available Doctors</h2>
+
+{% for doctor in doctors %}
+    <div style="border:1px solid #ccc; padding:10px; margin:10px;">
+        <h3>Dr. {{ doctor.user.username }}</h3>
+        <p>Specialization: {{ doctor.specialization }}</p>
+        <p>Experience: {{ doctor.experience }} years</p>
+        <p>Fees: ₹{{ doctor.fees }}</p>
+
+        <a href="/appointments/?doctor_id={{ doctor.id }}">Book Appointment</a>
+    </div>
+{% endfor %}
+
+{% endblock %}

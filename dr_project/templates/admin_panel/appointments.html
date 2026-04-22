@@ -1,0 +1,72 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Manage Appointments — Admin{% endblock %}
+{% block admin_content %}
+<div class="page-header flex justify-between items-center" style="flex-wrap:wrap;gap:1rem;">
+  <div><h1 class="page-title">Manage Appointments</h1><p class="page-subtitle">View and update all appointment statuses</p></div>
+</div>
+<form method="GET" style="margin-bottom:1.5rem;">
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;">
+    <input type="text" name="q" class="form-control" style="max-width:240px;" placeholder="Search patient or doctor..." value="{{ q }}">
+    <select name="status" class="form-control" style="max-width:160px;" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for val,label in status_choices %}<option value="{{ val }}" {% if val == status_filter %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Filter</button>
+    {% if q or status_filter %}<a href="{% url 'admin_appointments' %}" class="btn btn-secondary">Clear</a>{% endif %}
+  </div>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Patient</th><th>Doctor</th><th>Date & Time</th><th>Notes</th><th>Status</th><th>Update Status</th></tr></thead>
+      <tbody>
+      {% for appt in appointments %}
+      <tr>
+        <td>
+          <div style="font-weight:600;">{{ appt.patient.user.get_full_name|default:appt.patient.user.username }}</div>
+          <div class="text-sm text-muted">{{ appt.patient.user.email }}</div>
+        </td>
+        <td>
+          <div style="font-weight:600;">Dr. {{ appt.doctor.user.get_full_name|default:appt.doctor.user.username }}</div>
+          <div style="font-size:.75rem;color:var(--primary);">{{ appt.doctor.specialization }}</div>
+        </td>
+        <td>
+          <div>{{ appt.date }}</div>
+          <div class="text-sm text-muted">{{ appt.time }}</div>
+        </td>
+        <td style="max-width:160px;"><span style="font-size:.78rem;color:var(--gray-500);">{{ appt.notes|default:"—"|truncatewords:8 }}</span></td>
+        <td><span class="badge badge-{{ appt.status|lower }}">{{ appt.status }}</span></td>
+        <td>
+          <form method="POST" action="{% url 'admin_update_appointment' appt.pk %}" style="display:flex;gap:.35rem;align-items:center;">
+            {% csrf_token %}
+            <select name="status" class="form-control" style="padding:.3rem .5rem;font-size:.75rem;min-width:110px;">
+              {% for val,label in status_choices %}<option value="{{ val }}" {% if val == appt.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-primary btn-sm">✓</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray-400);">No appointments found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <!-- Pagination -->
+  {% if appointments.has_other_pages %}
+  <div style="padding:1rem 1.25rem;border-top:1px solid var(--gray-100);">
+    <div class="pagination">
+      {% if appointments.has_previous %}
+        <a href="?page={{ appointments.previous_page_number }}&q={{ q }}&status={{ status_filter }}" class="page-link"><i class="fa fa-chevron-left"></i></a>
+      {% endif %}
+      {% for num in appointments.paginator.page_range %}
+        <a href="?page={{ num }}&q={{ q }}&status={{ status_filter }}" class="page-link {% if num == appointments.number %}active{% endif %}">{{ num }}</a>
+      {% endfor %}
+      {% if appointments.has_next %}
+        <a href="?page={{ appointments.next_page_number }}&q={{ q }}&status={{ status_filter }}" class="page-link"><i class="fa fa-chevron-right"></i></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

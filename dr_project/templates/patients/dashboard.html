@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Patient Dashboard — MediCare Pro{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div style="padding:0 1.25rem 1.25rem;border-bottom:1px solid var(--gray-100);margin-bottom:1rem;">
+        <div style="display:flex;align-items:center;gap:.75rem;">
+          <div class="doctor-avatar" style="background:linear-gradient(135deg,var(--info),#60A5FA);">{{ request.user.username|first|upper }}</div>
+          <div><div style="font-weight:700;font-size:.875rem;">{{ request.user.get_full_name|default:request.user.username }}</div><div style="font-size:.75rem;color:var(--info);">Patient</div></div>
+        </div>
+      </div>
+      <a href="{% url 'patient_dashboard' %}" class="sidebar-link active"><i class="fa fa-gauge"></i> Dashboard</a>
+      <a href="{% url 'book_appointment' %}" class="sidebar-link"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+      <a href="{% url 'my_appointments' %}" class="sidebar-link"><i class="fa fa-calendar-check"></i> My Appointments</a>
+      <a href="{% url 'patient_profile' %}" class="sidebar-link"><i class="fa fa-user-circle"></i> My Profile</a>
+      <a href="{% url 'doctor_list' %}" class="sidebar-link"><i class="fa fa-user-doctor"></i> Find Doctors</a>
+    </div>
+    <div style="padding:1.25rem;"><a href="{% url 'logout' %}" class="btn btn-danger btn-sm w-full" style="justify-content:center;"><i class="fa fa-sign-out-alt"></i> Logout</a></div>
+  </aside>
+  <main class="main-content">
+    <div class="page-header flex justify-between items-center">
+      <div>
+        <h1 class="page-title">Welcome, {{ request.user.first_name|default:request.user.username }}! 👋</h1>
+        <p class="page-subtitle">Manage your health appointments easily.</p>
+      </div>
+      <a href="{% url 'book_appointment' %}" class="btn btn-primary"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+    </div>
+    <div class="grid grid-4" style="margin-bottom:2rem;">
+      <div class="stat-card"><div class="stat-icon" style="background:#FEF3C7;color:#D97706;"><i class="fa fa-clock"></i></div><div class="stat-value">{{ pending }}</div><div class="stat-label">Pending</div><i class="fa fa-clock stat-bg"></i></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#D1FAE5;color:#059669;"><i class="fa fa-check-circle"></i></div><div class="stat-value">{{ confirmed }}</div><div class="stat-label">Confirmed</div><i class="fa fa-check stat-bg"></i></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#DBEAFE;color:#2563EB;"><i class="fa fa-calendar-check"></i></div><div class="stat-value">{{ completed }}</div><div class="stat-label">Completed</div><i class="fa fa-calendar stat-bg"></i></div>
+      <div class="stat-card"><div class="stat-icon" style="background:var(--orange-100);color:var(--primary);"><i class="fa fa-calendar"></i></div><div class="stat-value">{{ total }}</div><div class="stat-label">Total</div><i class="fa fa-calendar stat-bg"></i></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa fa-calendar" style="color:var(--primary);"></i> Recent Appointments</div>
+        <a href="{% url 'my_appointments' %}" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Doctor</th><th>Specialization</th><th>Date & Time</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+          {% for appt in appointments %}
+          <tr>
+            <td><div style="font-weight:600;">Dr. {{ appt.doctor.user.get_full_name|default:appt.doctor.user.username }}</div></td>
+            <td><span style="font-size:.8rem;color:var(--primary);font-weight:600;">{{ appt.doctor.specialization }}</span></td>
+            <td><div>{{ appt.date }}</div><div class="text-sm text-muted">{{ appt.time }}</div></td>
+            <td><span class="badge badge-{{ appt.status|lower }}">{{ appt.status }}</span></td>
+            <td>
+              {% if appt.status == 'PENDING' or appt.status == 'CONFIRMED' %}
+              <form method="POST" action="{% url 'cancel_appointment' appt.pk %}" onsubmit="return confirm('Cancel this appointment?');">
+                {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm"><i class="fa fa-times"></i> Cancel</button>
+              </form>
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--gray-400);">No appointments yet. <a href="{% url 'book_appointment' %}" style="color:var(--primary);">Book one now!</a></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

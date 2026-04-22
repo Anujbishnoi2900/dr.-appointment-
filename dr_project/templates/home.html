@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}MediCare Pro — Your Health, Our Priority{% endblock %}
+{% block content %}
+<style>
+.hero{background:linear-gradient(135deg,#fff8f5 0%,#fff 50%,#fff4ef 100%);padding:5rem 1.5rem 4rem;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(255,107,53,.08) 0%,transparent 70%);border-radius:50%;}
+.hero-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--orange-50);color:var(--primary);padding:.4rem 1rem;border-radius:999px;font-size:.8rem;font-weight:600;margin-bottom:1.5rem;border:1px solid var(--orange-100);}
+.hero-title{font-size:3.2rem;font-weight:800;line-height:1.15;color:var(--gray-900);margin-bottom:1.25rem;}
+.hero-title span{color:var(--primary);}
+.hero-desc{font-size:1.05rem;color:var(--gray-500);line-height:1.75;margin-bottom:2rem;max-width:480px;}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;}
+.hero-stats{display:flex;gap:2rem;margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--gray-100);}
+.hero-stat-value{font-size:1.6rem;font-weight:800;color:var(--gray-900);}
+.hero-stat-label{font-size:.8rem;color:var(--gray-500);}
+.hero-img{background:linear-gradient(135deg,var(--orange-100),var(--orange-50));border-radius:2rem;padding:2.5rem;display:flex;align-items:center;justify-content:center;min-height:380px;position:relative;}
+.hero-img-inner{text-align:center;}
+.hero-img .big-icon{font-size:7rem;color:var(--primary);opacity:.8;margin-bottom:1rem;}
+.hero-img .floating-card{background:#fff;border-radius:1rem;padding:1rem 1.25rem;box-shadow:var(--shadow-lg);position:absolute;display:flex;align-items:center;gap:.75rem;}
+.hero-img .fc-1{top:20px;left:-20px;animation:float 3s ease-in-out infinite;}
+.hero-img .fc-2{bottom:30px;right:-20px;animation:float 3s ease-in-out infinite .5s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.fc-icon{width:36px;height:36px;border-radius:.6rem;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+
+.section{padding:5rem 1.5rem;}
+.section-inner{max-width:1280px;margin:0 auto;}
+.section-tag{display:inline-block;background:var(--orange-50);color:var(--primary);padding:.3rem .9rem;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.75rem;}
+.section-title{font-size:2.2rem;font-weight:800;color:var(--gray-900);margin-bottom:.75rem;}
+.section-subtitle{font-size:1rem;color:var(--gray-500);max-width:520px;}
+
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem;margin-top:3rem;}
+.feature-card{background:#fff;border-radius:var(--radius-xl);padding:2rem;border:1px solid var(--gray-100);box-shadow:var(--shadow-sm);transition:all .3s;}
+.feature-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:var(--orange-200);}
+.feature-icon{width:52px;height:52px;border-radius:.9rem;background:var(--orange-50);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.35rem;margin-bottom:1.25rem;}
+.feature-title{font-size:1.05rem;font-weight:700;color:var(--gray-900);margin-bottom:.5rem;}
+.feature-desc{font-size:.875rem;color:var(--gray-500);line-height:1.65;}
+
+.doctor-card{background:#fff;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--gray-100);box-shadow:var(--shadow-sm);transition:all .3s;}
+.doctor-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);}
+.doctor-card-top{background:linear-gradient(135deg,var(--orange-50),#fff);padding:2rem;text-align:center;}
+.doctor-card-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.75rem;font-weight:700;margin:0 auto 1rem;}
+.doctor-card-name{font-size:1rem;font-weight:700;color:var(--gray-900);}
+.doctor-card-spec{font-size:.8rem;color:var(--primary);font-weight:600;margin-top:.2rem;}
+.doctor-card-body{padding:1.25rem 1.5rem;}
+.doctor-card-meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--gray-500);margin-bottom:1rem;}
+.doctor-card-meta span{display:flex;align-items:center;gap:.3rem;}
+.rating-stars{color:#F59E0B;font-size:.85rem;}
+.cta-section{background:linear-gradient(135deg,var(--primary),var(--primary-dark));padding:5rem 1.5rem;text-align:center;color:#fff;}
+.cta-title{font-size:2.5rem;font-weight:800;margin-bottom:1rem;}
+.cta-desc{font-size:1.05rem;opacity:.9;max-width:500px;margin:0 auto 2rem;}
+@media(max-width:1024px){.hero-inner{grid-template-columns:1fr;}.hero-img{display:none;}.features-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.hero-title{font-size:2.2rem;}.features-grid{grid-template-columns:1fr;}.section-title{font-size:1.75rem;}}
+</style>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge"><i class="fa fa-shield-halved"></i> Trusted by 50,000+ Patients</div>
+      <h1 class="hero-title">Your Health Deserves<br>The <span>Best Doctors</span></h1>
+      <p class="hero-desc">Book instant consultations with India's top specialists. Fast, affordable, and from the comfort of your home.</p>
+      <div class="hero-ctas">
+        <a href="{% url 'book_appointment' %}" class="btn btn-primary btn-lg"><i class="fa fa-calendar-plus"></i> Book Appointment</a>
+        <a href="{% url 'doctor_list' %}" class="btn btn-outline btn-lg"><i class="fa fa-user-doctor"></i> Find Doctors</a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hero-stat-value">{{ total_doctors }}+</div><div class="hero-stat-label">Specialist Doctors</div></div>
+        <div><div class="hero-stat-value">{{ total_patients }}+</div><div class="hero-stat-label">Happy Patients</div></div>
+        <div><div class="hero-stat-value">{{ total_appointments }}+</div><div class="hero-stat-label">Consultations</div></div>
+      </div>
+    </div>
+    <div class="hero-img">
+      <div class="hero-img-inner">
+        <div class="big-icon"><i class="fa fa-stethoscope"></i></div>
+        <div style="font-size:1rem;font-weight:700;color:var(--gray-700);">World-Class Healthcare</div>
+      </div>
+      <div class="floating-card fc-1">
+        <div class="fc-icon" style="background:#D1FAE5;color:#059669;"><i class="fa fa-check"></i></div>
+        <div><div style="font-size:.8rem;font-weight:700;">Appointment Confirmed</div><div style="font-size:.7rem;color:var(--gray-500);">Dr. Sharma • Cardiologist</div></div>
+      </div>
+      <div class="floating-card fc-2">
+        <div class="fc-icon" style="background:#DBEAFE;color:#2563EB;"><i class="fa fa-star"></i></div>
+        <div><div style="font-size:.8rem;font-weight:700;">4.9★ Rating</div><div style="font-size:.7rem;color:var(--gray-500);">500+ reviews</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" style="background:#fff;">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:1rem;">
+      <span class="section-tag">Why Choose Us</span>
+      <h2 class="section-title">Healthcare Made Simple</h2>
+      <p class="section-subtitle" style="margin:0 auto;">From booking to consultation — we handle everything so you focus on getting better.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon"><i class="fa fa-bolt"></i></div><div class="feature-title">Instant Booking</div><div class="feature-desc">Book appointments in under 60 seconds. No waiting rooms, no phone calls needed.</div></div>
+      <div class="feature-card"><div class="feature-icon"><i class="fa fa-user-doctor"></i></div><div class="feature-title">Verified Specialists</div><div class="feature-desc">All our doctors are board-certified with verified credentials and experience.</div></div>
+      <div class="feature-card"><div class="feature-icon"><i class="fa fa-shield-halved"></i></div><div class="feature-title">Safe & Confidential</div><div class="feature-desc">Your health data is encrypted and 100% private. We never share your information.</div></div>
+      <div class="feature-card"><div class="feature-icon"><i class="fa fa-clock"></i></div><div class="feature-title">24/7 Available</div><div class="feature-desc">Round-the-clock access to healthcare professionals for all your medical needs.</div></div>
+      <div class="feature-card"><div class="feature-icon"><i class="fa fa-indian-rupee-sign"></i></div><div class="feature-title">Affordable Care</div><div class="feature-desc">Transparent pricing with no hidden charges. Quality healthcare within your budget.</div></div>
+      <div class="feature-card"><div class="feature-icon"><i class="fa fa-file-medical"></i></div><div class="feature-title">Digital Records</div><div class="feature-desc">All your medical records in one place, accessible anytime from any device.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TOP DOCTORS -->
+{% if doctors %}
+<section class="section">
+  <div class="section-inner">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:2.5rem;">
+      <div>
+        <span class="section-tag">Our Experts</span>
+        <h2 class="section-title" style="margin-bottom:0;">Top Specialists</h2>
+      </div>
+      <a href="{% url 'doctor_list' %}" class="btn btn-outline">View All Doctors <i class="fa fa-arrow-right"></i></a>
+    </div>
+    <div class="grid grid-3">
+      {% for doctor in doctors %}
+      <div class="doctor-card">
+        <div class="doctor-card-top">
+          <div class="doctor-card-avatar">{{ doctor.user.first_name|first|upper|default:doctor.user.username|first|upper }}</div>
+          <div class="doctor-card-name">Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</div>
+          <div class="doctor-card-spec">{{ doctor.specialization }}</div>
+          <div class="rating-stars mt-2">{% for i in "12345" %}<i class="fa fa-star"></i>{% endfor %} <span style="color:var(--gray-500);font-size:.78rem;">{{ doctor.rating }}</span></div>
+        </div>
+        <div class="doctor-card-body">
+          <div class="doctor-card-meta">
+            <span><i class="fa fa-briefcase-medical"></i> {{ doctor.experience }} yrs exp</span>
+            <span><i class="fa fa-indian-rupee-sign"></i> {{ doctor.fees }} / visit</span>
+          </div>
+          <a href="{% url 'book_appointment' %}?doctor={{ doctor.pk }}" class="btn btn-primary w-full"><i class="fa fa-calendar-plus"></i> Book Now</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2 class="cta-title">Ready to Take Control of Your Health?</h2>
+  <p class="cta-desc">Join thousands of patients who trust MediCare Pro for their healthcare needs.</p>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+    <a href="{% url 'register' %}" class="btn btn-white btn-lg"><i class="fa fa-user-plus"></i> Create Free Account</a>
+    <a href="{% url 'doctor_list' %}" class="btn btn-lg" style="background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.4);"><i class="fa fa-search"></i> Browse Doctors</a>
+  </div>
+</section>
+{% endblock %}

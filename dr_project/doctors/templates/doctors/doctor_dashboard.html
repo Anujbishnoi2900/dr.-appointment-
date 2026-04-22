@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Detail{% endblock %}
+
+{% block content %}
+
+<h2>👨‍⚕️ Doctor Profile</h2>
+
+<h3>Dr. {{ doctor.user.username }}</h3>
+
+<p>Specialization: {{ doctor.specialization }}</p>
+<p>Experience: {{ doctor.experience }} years</p>
+<p>Fees: ₹{{ doctor.fees }}</p>
+<p>Phone: {{ doctor.phone }}</p>
+
+<a href="/appointments/?doctor_id={{ doctor.id }}">Book Appointment</a>
+
+{% endblock %}

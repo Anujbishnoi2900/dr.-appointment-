@@ -1,0 +1,153 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Admin Dashboard — MediCare Pro{% endblock %}
+{% block admin_content %}
+<style>
+.chart-bar{height:20px;background:linear-gradient(90deg,var(--primary),var(--primary-light));border-radius:999px;transition:width .6s ease;}
+</style>
+<div class="page-header flex justify-between items-center" style="flex-wrap:wrap;gap:1rem;">
+  <div>
+    <h1 class="page-title">Admin Dashboard</h1>
+    <p class="page-subtitle">Platform overview and analytics</p>
+  </div>
+  <a href="{% url 'admin_add_doctor' %}" class="btn btn-primary"><i class="fa fa-user-plus"></i> Add Doctor</a>
+</div>
+
+<!-- STATS ROW -->
+<div class="grid grid-4" style="margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#DBEAFE;color:#2563EB;"><i class="fa fa-user-doctor"></i></div>
+    <div class="stat-value">{{ total_doctors }}</div>
+    <div class="stat-label">Total Doctors</div>
+    <i class="fa fa-user-doctor stat-bg"></i>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#D1FAE5;color:#059669;"><i class="fa fa-users"></i></div>
+    <div class="stat-value">{{ total_patients }}</div>
+    <div class="stat-label">Total Patients</div>
+    <i class="fa fa-users stat-bg"></i>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:var(--orange-100);color:var(--primary);"><i class="fa fa-calendar"></i></div>
+    <div class="stat-value">{{ total_appointments }}</div>
+    <div class="stat-label">Total Appointments</div>
+    <i class="fa fa-calendar stat-bg"></i>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#FEF3C7;color:#D97706;"><i class="fa fa-clock"></i></div>
+    <div class="stat-value">{{ pending }}</div>
+    <div class="stat-label">Pending</div>
+    <i class="fa fa-clock stat-bg"></i>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-bottom:2rem;">
+  <!-- STATUS BREAKDOWN -->
+  <div class="card">
+    <div class="card-header"><div class="card-title"><i class="fa fa-chart-bar" style="color:var(--primary);"></i> Appointment Status</div></div>
+    <div class="card-body">
+      {% if total_appointments %}
+        {% with pct_p=pending|floatformat:0 pct_c=confirmed|floatformat:0 %}
+        <div style="margin-bottom:1.25rem;">
+          <div style="display:flex;justify-content:space-between;font-size:.825rem;font-weight:600;margin-bottom:.4rem;"><span>Pending</span><span style="color:var(--warning);">{{ pending }}</span></div>
+          <div style="background:var(--gray-100);border-radius:999px;height:10px;"><div class="chart-bar" style="width:{% widthratio pending total_appointments 100 %}%;background:linear-gradient(90deg,#F59E0B,#FCD34D);"></div></div>
+        </div>
+        <div style="margin-bottom:1.25rem;">
+          <div style="display:flex;justify-content:space-between;font-size:.825rem;font-weight:600;margin-bottom:.4rem;"><span>Confirmed</span><span style="color:var(--success);">{{ confirmed }}</span></div>
+          <div style="background:var(--gray-100);border-radius:999px;height:10px;"><div class="chart-bar" style="width:{% widthratio confirmed total_appointments 100 %}%;background:linear-gradient(90deg,#10B981,#34D399);"></div></div>
+        </div>
+        <div style="margin-bottom:1.25rem;">
+          <div style="display:flex;justify-content:space-between;font-size:.825rem;font-weight:600;margin-bottom:.4rem;"><span>Completed</span><span style="color:var(--info);">{{ completed }}</span></div>
+          <div style="background:var(--gray-100);border-radius:999px;height:10px;"><div class="chart-bar" style="width:{% widthratio completed total_appointments 100 %}%;background:linear-gradient(90deg,#3B82F6,#60A5FA);"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:.825rem;font-weight:600;margin-bottom:.4rem;"><span>Cancelled</span><span style="color:var(--danger);">{{ cancelled }}</span></div>
+          <div style="background:var(--gray-100);border-radius:999px;height:10px;"><div class="chart-bar" style="width:{% widthratio cancelled total_appointments 100 %}%;background:linear-gradient(90deg,#EF4444,#F87171);"></div></div>
+        </div>
+        {% endwith %}
+      {% else %}
+        <p style="text-align:center;color:var(--gray-400);padding:2rem;">No appointments yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="card">
+    <div class="card-header"><div class="card-title"><i class="fa fa-bolt" style="color:var(--primary);"></i> Quick Actions</div></div>
+    <div class="card-body" style="display:grid;gap:.75rem;">
+      <a href="{% url 'admin_add_doctor' %}" class="btn btn-primary btn-lg" style="justify-content:center;"><i class="fa fa-user-plus"></i> Add New Doctor</a>
+      <a href="{% url 'admin_appointments' %}" class="btn btn-outline btn-lg" style="justify-content:center;"><i class="fa fa-calendar-check"></i> Manage Appointments</a>
+      <a href="{% url 'admin_doctors' %}" class="btn btn-secondary btn-lg" style="justify-content:center;"><i class="fa fa-user-doctor"></i> View All Doctors</a>
+      <a href="{% url 'admin_patients' %}" class="btn btn-secondary btn-lg" style="justify-content:center;"><i class="fa fa-users"></i> View All Patients</a>
+    </div>
+  </div>
+</div>
+
+<!-- RECENT APPOINTMENTS -->
+<div class="card" style="margin-bottom:2rem;">
+  <div class="card-header">
+    <div class="card-title"><i class="fa fa-calendar-check" style="color:var(--primary);"></i> Recent Appointments</div>
+    <a href="{% url 'admin_appointments' %}" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Patient</th><th>Doctor</th><th>Specialization</th><th>Date</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody>
+      {% for appt in recent_appointments %}
+      <tr>
+        <td><div style="font-weight:600;">{{ appt.patient.user.get_full_name|default:appt.patient.user.username }}</div></td>
+        <td><div style="font-weight:600;">Dr. {{ appt.doctor.user.get_full_name|default:appt.doctor.user.username }}</div></td>
+        <td><span style="font-size:.78rem;color:var(--primary);font-weight:600;">{{ appt.doctor.specialization }}</span></td>
+        <td>{{ appt.date }}</td>
+        <td><span class="badge badge-{{ appt.status|lower }}">{{ appt.status }}</span></td>
+        <td>
+          <form method="POST" action="{% url 'admin_update_appointment' appt.pk %}" style="display:flex;gap:.3rem;">
+            {% csrf_token %}
+            <select name="status" class="form-control" style="padding:.3rem .5rem;font-size:.75rem;min-width:110px;">
+              <option value="PENDING" {% if appt.status == 'PENDING' %}selected{% endif %}>Pending</option>
+              <option value="CONFIRMED" {% if appt.status == 'CONFIRMED' %}selected{% endif %}>Confirmed</option>
+              <option value="COMPLETED" {% if appt.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+              <option value="CANCELLED" {% if appt.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+            </select>
+            <button class="btn btn-primary btn-sm">✓</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray-400);">No appointments yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- RECENT DOCTORS & PATIENTS -->
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Recent Doctors</div><a href="{% url 'admin_doctors' %}" class="btn btn-outline btn-sm">All</a></div>
+    <div style="padding:0;">
+      {% for doc in recent_doctors %}
+      <div style="display:flex;align-items:center;gap:.75rem;padding:.9rem 1.25rem;border-bottom:1px solid var(--gray-100);">
+        <div class="doctor-avatar" style="width:36px;height:36px;font-size:.875rem;">{{ doc.user.first_name|first|upper|default:doc.user.username|first|upper }}</div>
+        <div style="flex:1;"><div style="font-weight:600;font-size:.875rem;">Dr. {{ doc.user.get_full_name|default:doc.user.username }}</div><div style="font-size:.75rem;color:var(--primary);">{{ doc.specialization }}</div></div>
+        <a href="{% url 'admin_edit_doctor' doc.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+      </div>
+      {% empty %}
+      <div style="text-align:center;padding:2rem;color:var(--gray-400);">No doctors yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Recent Patients</div><a href="{% url 'admin_patients' %}" class="btn btn-outline btn-sm">All</a></div>
+    <div style="padding:0;">
+      {% for pat in recent_patients %}
+      <div style="display:flex;align-items:center;gap:.75rem;padding:.9rem 1.25rem;border-bottom:1px solid var(--gray-100);">
+        <div class="doctor-avatar" style="width:36px;height:36px;font-size:.875rem;background:linear-gradient(135deg,var(--info),#60A5FA);">{{ pat.user.first_name|first|upper|default:pat.user.username|first|upper }}</div>
+        <div style="flex:1;"><div style="font-weight:600;font-size:.875rem;">{{ pat.user.get_full_name|default:pat.user.username }}</div><div style="font-size:.75rem;color:var(--gray-500);">{{ pat.user.email|default:'No email' }}</div></div>
+      </div>
+      {% empty %}
+      <div style="text-align:center;padding:2rem;color:var(--gray-400);">No patients yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
